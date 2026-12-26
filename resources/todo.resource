@@ -30,6 +30,11 @@ Todo Count Should Be
 
 Todo Labels Should Match
     [Arguments]    @{expected}
+    [Documentation]    Wait for the rendered list to match after asynchronous UI updates.
+    Wait Until Keyword Succeeds    5s    100ms    Assert Todo Labels    @{expected}
+
+Assert Todo Labels
+    [Arguments]    @{expected}
     ${count}=    Get Length    ${expected}
     Todo Count Should Be    ${count}
     FOR    ${index}    ${title}    IN ENUMERATE    @{expected}
