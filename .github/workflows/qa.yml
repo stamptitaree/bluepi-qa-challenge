@@ -1,0 +1,44 @@
+name: TodoMVC — Robot Framework E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Structural preflight
+        run: python docs/preflight.py
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+      - name: Install Browser Library and Chromium
+        run: rfbrowser init chromium
+      - name: Validate Robot syntax and keywords
+        run: python -m robot --dryrun --outputdir results-dryrun tests
+      - name: Run real browser tests
+        run: python -m robot --outputdir results tests
+      - name: Upload reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-framework-reports
+          path: |
+            results/
+            results-dryrun/
+          if-no-files-found: warn
+          retention-days: 14
